@@ -86,6 +86,7 @@ button{font:inherit;cursor:pointer;color:#eee}
 .sw{width:30px;height:30px;padding:0!important;border-radius:50%!important}.sw.on{outline:2px solid #ffe6a3}
 #cdone{margin-top:auto;padding:12px;border-radius:10px;border:1px solid #d9a441;background:rgba(217,164,65,.3);font-weight:800;letter-spacing:.14em}
 @media (max-width:640px),(max-height:430px){#cust .cw{flex-direction:row}#cprev{width:34vw;height:78vh;max-height:300px}}
+#mdest{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(180deg,#2a1e12,#17110a);border:1px solid #d9a441;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:9px;min-width:min(300px,86vw);box-shadow:0 10px 40px #000a}#mdest .mdt{font-size:12px;letter-spacing:.2em;color:#d9a441;font-weight:800;text-align:center;margin-bottom:2px}#mdest button{padding:13px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);font-weight:800;letter-spacing:.08em;font-size:13px}#mdest button#mdTp{background:rgba(217,164,65,.28);border-color:#d9a441;color:#ffe6a3}
 #fade{position:fixed;inset:0;z-index:45;background:#000;opacity:0;pointer-events:none;transition:opacity .7s}
 #fadeTxt{position:fixed;inset:0;z-index:46;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;letter-spacing:.3em;color:#ffe6a3;opacity:0;pointer-events:none;transition:opacity .5s;text-transform:uppercase}
 @media (max-width:760px){#mini{width:140px;height:140px}#spd{font-size:34px}#help{display:none}}
@@ -175,7 +176,7 @@ body.touch #mapc{max-width:96vw;max-height:calc(100vh - 100px)}
     <b>Ratón</b><span>Cámara orbital (clic para capturar el ratón)</span>
     <b>Shift</b><span>Correr / turbo</span>
     <b>E · F</b><span>Subir/bajar de vehículos · inspeccionar · sentarse en bancos</span>
-    <b>V</b><span>Robar a un peatón cercano (mejor por la espalda)</span>
+    <b>V</b><span>A pie: robar a un peatón cercano · En moto: mantener para hacer caballito</span>
     <b>X · clic izq.</b><span>Empujar a un peatón (¡con cuidado: te pueden ver!)</span>
     <b>Espacio</b><span>Saltar · freno de mano y derrape · bocina del tren</span>
     <b>R · G</b><span>Subir/bajar pala LHD o volquete del dúmper</span>
@@ -204,7 +205,7 @@ body.touch #mapc{max-width:96vw;max-height:calc(100vh - 100px)}
   <div id="help">WASD mover · Shift correr · E entrar/interactuar · Espacio saltar/freno · L luces<br>M mapa · T hora · Q radio · C cámara · R/G implementos · Esc pausa</div>
 </div>
 
-<div id="mapfull" class="hidden"><div class="t">MAPA DE ALMADÉN · CLIC PARA MARCAR RUTA GPS · CLIC DERECHO PARA BORRAR · M PARA CERRAR</div><canvas id="mapc" width="1400" height="1200"></canvas><div class="mbtns"><button id="mClose">CERRAR</button><button id="mClear">BORRAR RUTA</button></div></div>
+<div id="mapfull" class="hidden"><div id="mdest" class="hidden"><div class="mdt">¿QUÉ QUIERES HACER?</div><button id="mdGo">🧭 IR ALLÍ (RUTA GPS)</button><button id="mdTp">⚡ TELETRANSPORTARME</button><button id="mdNo">NO, CANCELAR</button></div><div class="t">MAPA DE ALMADÉN · CLIC PARA MARCAR RUTA GPS · CLIC DERECHO PARA BORRAR · M PARA CERRAR</div><canvas id="mapc" width="1400" height="1200"></canvas><div class="mbtns"><button id="mClose">CERRAR</button><button id="mClear">BORRAR RUTA</button></div></div>
 <div id="cust" class="hidden"><div class="cw"><canvas id="cprev" width="440" height="660"></canvas><div id="cpan"><div class="ctabs"><button data-t="0" class="on">CUERPO</button><button data-t="1">ROPA</button><button data-t="2">EXTRAS</button></div><div id="cbody"></div><button id="cdone">LISTO</button></div></div></div>
 <div id="card" class="hidden"><div class="cbox"><img id="cImg" class="hidden" alt=""><h3 id="cT"></h3><p id="cP"></p><div class="ccred" id="cC"></div><button id="cOk">CONTINUAR</button></div></div>
 <div id="quiz" class="hidden"><div class="cbox"><div class="qhead" id="qH"></div><h3 id="qQ"></h3><div id="qO"></div><p id="qR"></p><button id="qN" class="hidden">SIGUIENTE</button></div></div>
@@ -1424,7 +1425,7 @@ function poseVeh(v,dt){
   const tp=-Math.atan2(yF-yB,hl*2),tr=Math.atan2(yL-yR,hw*2);
   v.gnd=(yF+yB)/2;
   if(v.air){v.pitch=lerp(v.pitch,clamp(-v.vy*.025,-.4,.4),Math.min(1,dt*3));v.roll=lerp(v.roll,0,Math.min(1,dt*2))}else{const k=Math.min(1,dt*10);v.pitch=lerp(v.pitch,tp,k);v.roll=lerp(v.roll,tr,k)}
-  v.g.position.set(v.x,v.y,v.z);v.g.rotation.set(v.pitch,v.yaw,v.roll);
+  const wh=(v.wh||0)*.78;v.g.position.set(v.x,v.y+(wh?.72*Math.sin(wh):0),v.z);v.g.rotation.set(v.pitch-wh,v.yaw,v.roll);
   if(v.mdl.moto){const l=v.mdl.moto.lean;l.rotation.z=lerp(l.rotation.z,clamp(-v.steer*Math.min(1,Math.abs(v.sp||0)/12)*.65,-.65,.65),Math.min(1,dt*8))}
   for(const w of v.wheels){w.spin.rotation.x=v.wspin;w.g.rotation.y=w.front?v.steer*.5*(v.d.heavy?.3:1):0}
 }
@@ -1804,7 +1805,7 @@ function riderSetup(v){
   const rd=v.mdl.moto.rider;while(rd.children.length)rd.remove(rd.children[0]);
   const o=playerOpts();o.hat='helmet';o.helmetCol=0x1f1f24;o.vest=false;o.backpack=false;o.shorts=false;o.skirt=false;o.sleeve=.29;
   const h=makeHuman(o);const P=h;P.hips.position.y=.0;P.lL.rotation.x=P.lR.rotation.x=-1.1;P.kL.rotation.x=P.kR.rotation.x=1.25;P.aL.rotation.x=P.aR.rotation.x=-1.0;P.eL.rotation.x=P.eR.rotation.x=-.55;P.torso.rotation.x=.55;
-  h.g.position.set(0,.98-h.hipH,-.4);rd.add(h.g);rd.visible=!!v.occupied;v.mdl.moto.rh=h}
+  h.g.position.set(0,.99,-.46);rd.add(h.g);rd.visible=!!v.occupied;v.mdl.moto.rh=h}
 function RIDER_REBUILD(){for(const v of VEHS)if(v.type==='moto')riderSetup(v)}
 
 /* ---------------- autobús de turismo (decorado) ---------------- */
@@ -2062,6 +2063,9 @@ function stepVeh(v,inp,dt){
   if(v.air){v.vy-=24*dt;v.y+=v.vy*dt;if(v.y<=g0){v.y=g0;if(v.vy<-8)crash(v,-v.vy*.6,'land');v.vy=0;v.air=false}}
   else{const up=(g0-v.gprev)/Math.max(dt,1e-3);v.vup=lerp(v.vup||0,Math.max(0,up),.6);
     if(g0<v.y-Math.max(.35,dt*13)&&Math.abs(v.sp)>4){v.air=true;v.vy=clamp(v.vup,0,16)}else v.y=g0;v.gprev=g0}
+  if(v.mdl.moto){const on=inp.occ&&inp.wh&&!v.air&&(v.sp||0)>3&&v.layer===0;
+    if(on){v.whT=(v.whT||0)+dt;if((v.sp||0)<d.maxF*.8){v.vx*=1+dt*.12;v.vz*=1+dt*.12}}else if(v.whT>0){const T=v.whT;v.whT=0;if(T>1.2&&inp.occ){const b=Math.round(T*18);G.money+=b;say('🏍 Caballito de '+T.toFixed(1)+' s · +'+b+' €',2600);AUD.ding(.6)}}
+    v.wh=lerp(v.wh||0,on?1:0,Math.min(1,dt*(on?3.2:5)))}
   poseVeh(v,dt);
   if(v.siren)sirenFx(v)}
 function sirenFx(v){const t=(G.t*2)%1,a=t<.5;const s=v.mdl.siren;if(!s)return;s.lm.emissiveIntensity=a?3:0;s.bm.emissiveIntensity=a?0:3}
@@ -2508,8 +2512,19 @@ function drawFullMap(){
     c.fillText('Baritel de San Andrés',-352+MX+14,124+MZ);c.fillStyle='#8fe39a';c.beginPath();c.arc(TRAIN.x+MX,TRAIN.z+MZ,7,0,TAU);c.fill()}
   c.save();c.translate(PLAYER.x+MX,PLAYER.z+MZ);c.rotate(-playerHeading()+PI);c.fillStyle='#ff4a2a';c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();c.moveTo(0,-15);c.lineTo(11,12);c.lineTo(0,6);c.lineTo(-11,12);c.closePath();c.fill();c.stroke();c.restore()}
 function openMap(on){
-  G.mapOpen=on;$('mapfull').classList.toggle('hidden',!on);if(on){drawFullMap();if(document.pointerLockElement){G.noPause=true;document.exitPointerLock();setTimeout(()=>G.noPause=false,300)}}}
-mapC.addEventListener('click',e=>{const r=mapC.getBoundingClientRect(),x=(e.clientX-r.left)*MW/r.width-MX,z=(e.clientY-r.top)*MH/r.height-MZ;setRoute(x,z);drawFullMap()});
+  G.mapOpen=on;$('mapfull').classList.toggle('hidden',!on);if(!on)$('mdest').classList.add('hidden');if(on){drawFullMap();if(document.pointerLockElement){G.noPause=true;document.exitPointerLock();setTimeout(()=>G.noPause=false,300)}}}
+let _dest=null;
+function teleportTo(x,z){
+  if(PLAYER.layer===1){say('No puedes teletransportarte desde bajo tierra.',2500);return}
+  let px=x,pz=z;for(let k=0;k<5;k++){const r=pushOut(px,pz,G.cur?1.6:.7,gH(px,pz,0)+.05);if(r&&r.hit){px=r.x;pz=r.z}else break}
+  const y=gH(px,pz,0),v=G.cur;
+  if(v){v.x=px;v.z=pz;v.y=y;v.gprev=y;v.vx=v.vz=0;v.sp=0;v.air=false;v.vy=0;v.layer=0}
+  PLAYER.x=px;PLAYER.z=pz;PLAYER.y=y;PLAYER.vy=0;PLAYER.layer=0;if(PLAYER.g)PLAYER.g.position.set(px,y,pz);
+  G.route=null;openMap(false);snapCamBehind();AUD.ding(.7);say('⚡ Teletransportado.',2200)}
+mapC.addEventListener('click',e=>{const r=mapC.getBoundingClientRect(),x=(e.clientX-r.left)*MW/r.width-MX,z=(e.clientY-r.top)*MH/r.height-MZ;_dest={x,z};$('mdest').classList.remove('hidden')});
+$('mdGo').onclick=()=>{if(_dest)setRoute(_dest.x,_dest.z);$('mdest').classList.add('hidden');drawFullMap()};
+$('mdTp').onclick=()=>{$('mdest').classList.add('hidden');if(_dest)teleportTo(_dest.x,_dest.z)};
+$('mdNo').onclick=()=>{_dest=null;$('mdest').classList.add('hidden')};
 mapC.addEventListener('contextmenu',e=>{e.preventDefault();G.route=null;drawFullMap()});
 
 /* ---------- zonas y descubrimientos ---------- */
@@ -2572,7 +2587,7 @@ const _in={th:0,st:0,hb:false,turbo:false,R:false,G:false,occ:true,ai:false};
 function update(dt){
   G.t+=dt;G.time=(G.time+dt*G.tscale)%24;G.hitCool-=dt;
   const sub=G.inTrain?TRAIN:(G.cur||PLAYER);
-  _in.th=clamp((K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)+TJ.y,-1,1);_in.st=clamp((K.KeyA||K.ArrowLeft?1:0)-(K.KeyD||K.ArrowRight?1:0)-TJ.x,-1,1);_in.hb=!!K.Space;_in.turbo=!!(K.ShiftLeft||K.ShiftRight);_in.R=!!K.KeyR;_in.G=!!K.KeyG;
+  _in.th=clamp((K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)+TJ.y,-1,1);_in.st=clamp((K.KeyA||K.ArrowLeft?1:0)-(K.KeyD||K.ArrowRight?1:0)-TJ.x,-1,1);_in.hb=!!K.Space;_in.wh=!!K.KeyV;_in.turbo=!!(K.ShiftLeft||K.ShiftRight);_in.R=!!K.KeyR;_in.G=!!K.KeyG;
   if(G.cur){stepVeh(G.cur,_in,dt);implUpdate(G.cur,_in,dt)}
   else if(!G.inTrain)stepPlayer(dt);
   stepTrain(dt,G.inTrain?{th:_in.th,hbBrake:false}:{th:0});
@@ -2651,7 +2666,7 @@ function gameFrame(ts){
   }
   renderer.render(scene,camera);
   for(const k in PRESS)delete PRESS[k]}
-window.__A={PCFG,openCust,renderCust,playerRob,makeHuman,playerOpts,NPCS,STORY,SDONE,BENCHES,sitDown,standUp,startQuiz,inspectPlace,playerPush,startDeath,get WOLF(){return WOLF},MENU,buildPlayer,IS_TOUCH,TJ,lowTop,pushOut,G,PLAYER,VEHS,TRAIN,K,PRESS,startGame,enterVeh,exitVeh,setRoute,doCage,openMap,update,CAM,get TR(){return TR},get SKY(){return SKY},INTER,POIS,gH,mineNear,camera,scene,renderer,enterTrain,exitTrain,spawnVeh,radioSet,stepVeh};
+window.__A={teleportTo,PCFG,openCust,renderCust,playerRob,makeHuman,playerOpts,NPCS,STORY,SDONE,BENCHES,sitDown,standUp,startQuiz,inspectPlace,playerPush,startDeath,get WOLF(){return WOLF},MENU,buildPlayer,IS_TOUCH,TJ,lowTop,pushOut,G,PLAYER,VEHS,TRAIN,K,PRESS,startGame,enterVeh,exitVeh,setRoute,doCage,openMap,update,CAM,get TR(){return TR},get SKY(){return SKY},INTER,POIS,gH,mineNear,camera,scene,renderer,enterTrain,exitTrain,spawnVeh,radioSet,stepVeh};
 
 /* =====================================================================
    p6 · MODO TÁCTIL — se activa solo si se detecta móvil / tableta
@@ -2724,7 +2739,7 @@ function bindBtn(id,code,tap){
   const rel=()=>{if(!down)return;down=false;el.classList.remove('dn');if(!tap)ku(code)};
   el.addEventListener('pointerup',rel);el.addEventListener('pointercancel',rel);el.addEventListener('lostpointercapture',rel)}
 bindBtn('tA','Space');bindBtn('tB','ShiftLeft');bindBtn('tHorn','KeyH');bindBtn('tR','KeyR');bindBtn('tG','KeyG');
-bindBtn('tAct','KeyE',true);bindBtn('tPush','KeyX',true);bindBtn('tRob','KeyV',true);
+bindBtn('tAct','KeyE',true);bindBtn('tPush','KeyX',true);bindBtn('tRob','KeyV',false);
 bindBtn('tMap','KeyM',true);bindBtn('tRadio','KeyQ',true);bindBtn('tLight','KeyL',true);bindBtn('tCam','KeyC',true);bindBtn('tTime','KeyT',true);
 $('tPause').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(G.on&&!G.paused)setPause(true)});
 $('mini').addEventListener('pointerdown',e=>{if(!IS_TOUCH||!G.on)return;e.preventDefault();openMap(!G.mapOpen)});
@@ -2745,7 +2760,7 @@ function updTouchUI(){
   tset('tLab',pr);tshow('tLab',!!pr);tshow('tAct',!!pr);tset('tAct',tr||v?'BAJAR':'ACCIÓN');
   tset('tA',tr?'BOCINA':v?'FRENO':'SALTAR');
   tshow('tB',!tr);tset('tB',v?'TURBO':'CORRER');
-  tshow('tPush',!v&&!tr&&!PLAYER.sit&&!G.dead);tshow('tRob',!v&&!tr&&!PLAYER.sit&&!G.dead);tshow('tHorn',!!v);tset('tHorn',v&&v.type==='patrol'?'SIRENA':'BOCINA');
+  tshow('tPush',!v&&!tr&&!PLAYER.sit&&!G.dead);tshow('tRob',(!v&&!tr&&!PLAYER.sit&&!G.dead)||(!!v&&v.type==='moto'));tset('tRob',v?'CABALLITO':'ROBAR');tshow('tHorn',!!v);tset('tHorn',v&&v.type==='patrol'?'SIRENA':'BOCINA');
   tshow('tR',!!imp);tshow('tG',!!imp)}
 setInterval(updTouchUI,100);
 
