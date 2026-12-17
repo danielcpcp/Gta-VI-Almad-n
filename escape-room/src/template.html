@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Creara City · Operación Salvar la Navidad</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#061423;color:#e9f4ff;font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer}
+/* GTA-like type */
+.gta{font-weight:1000;font-style:italic;letter-spacing:-.02em;text-transform:uppercase;text-shadow:0 2px 0 #000,0 0 10px #000a}
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#money{position:absolute;right:22px;top:14px;font-size:44px;color:#7bd96b;font-weight:1000;font-style:italic;letter-spacing:.02em;text-shadow:2px 2px 0 #000,0 0 12px #000b;font-family:Impact,"Arial Black",system-ui}
+#stats{position:absolute;right:24px;top:68px;text-align:right;font-size:13px;font-weight:800;letter-spacing:.12em;text-shadow:0 1px 3px #000;color:#fff}
+#stats span{display:block}#stats b{color:#ffe49d}
+#objective{position:absolute;left:18px;top:14px;max-width:min(560px,60vw);background:linear-gradient(110deg,#0b2136e8,#1a2a4de0);border:1px solid #467999;border-left:5px solid #ffd24a;border-radius:10px;padding:10px 14px 10px 12px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 22px #0007}
+#objarrow{width:34px;height:34px;flex:none;border-radius:50%;background:#ffd24a;display:grid;place-items:center;transition:transform .08s}
+#objarrow::after{content:"";width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:15px solid #5a2b00;margin-top:-3px}
+#objlab{font-size:10px;font-weight:900;letter-spacing:.18em;color:#67ead2}#objtxt{font-size:14px;font-weight:800;line-height:1.25;color:#fff}#objdist{font-size:12px;color:#ffe49d;font-weight:800}
+#minimap{position:absolute;left:18px;bottom:18px;width:300px;height:146px;border:2px solid #fff;border-radius:12px;box-shadow:0 0 0 3px #000a,0 10px 24px #000a;background:#0b1b2c;pointer-events:auto;cursor:pointer}
+#minicap{position:absolute;left:22px;bottom:168px;font-size:10px;letter-spacing:.2em;font-weight:900;color:#fff;text-shadow:0 1px 3px #000}
+#zone{position:absolute;left:50%;bottom:78px;transform:translateX(-50%) translateY(10px);font-size:34px;color:#fff;opacity:0;transition:all .4s;text-align:center;white-space:nowrap;font-family:Impact,"Arial Black",system-ui;font-style:italic;letter-spacing:.04em;text-shadow:2px 2px 0 #000,0 0 14px #000}
+#zone.show{opacity:1;transform:translateX(-50%)}
+#prompt{position:absolute;left:50%;bottom:130px;transform:translateX(-50%);background:#0b2136f2;border:2px solid #ffd24a;color:#fff;font-weight:900;font-size:17px;padding:9px 18px;border-radius:999px;opacity:0;transition:opacity .2s;letter-spacing:.04em;box-shadow:0 6px 18px #000a}#prompt.show{opacity:1}
+#toast{position:absolute;left:50%;top:92px;transform:translateX(-50%) translateY(-8px);max-width:min(760px,80vw);background:#0b2136ee;border:1px solid #67ead2;color:#fff;padding:11px 20px;border-radius:12px;font-size:15px;font-weight:700;text-align:center;opacity:0;transition:all .3s;box-shadow:0 8px 22px #000a}
+#toast.show{opacity:1;transform:translateX(-50%)}#toast.warn{border-color:#ff6a7c;color:#ffd2d8}
+#banner{position:absolute;left:0;right:0;top:32%;text-align:center;opacity:0;pointer-events:none;transition:opacity .4s;display:flex;flex-direction:column;gap:6px}
+#banner.show{opacity:1}#banner .b1{font-size:clamp(34px,6vw,76px);color:#ffd24a;font-weight:1000;font-style:italic;font-family:Impact,"Arial Black",system-ui;text-shadow:3px 4px 0 #8a2200,0 0 24px #000;letter-spacing:.03em}
+#banner .b2{font-size:clamp(14px,2vw,22px);color:#fff;font-weight:800;text-shadow:0 2px 6px #000}
+#help{position:absolute;right:18px;bottom:18px;background:#0b2136d9;border:1px solid #467999;border-radius:10px;padding:10px 14px;font-size:12px;line-height:1.7;pointer-events:auto}
+#help b{color:#ffe49d;display:inline-block;min-width:78px}#help.mini>div:not(.hh){display:none}#help .hh{font-size:10px;letter-spacing:.18em;color:#67ead2;font-weight:900;margin-bottom:2px}
+/* diálogo */
+#dlg{position:fixed;left:50%;bottom:50px;transform:translateX(-50%);width:min(720px,92vw);z-index:12;background:linear-gradient(120deg,#362a53,#183c52);border:2px solid #ffd24a;border-radius:16px;padding:16px 20px;box-shadow:0 18px 50px #000c}
+#dlg .row{display:flex;gap:16px;align-items:center}.av{display:grid;place-items:center;width:62px;height:62px;flex:none;border-radius:15px;background:#ffb48b;color:#142136;font-size:24px;font-weight:1000;box-shadow:4px 4px 0 #9e4979;transform:rotate(-5deg)}
+.npcname{color:#ffe8af;font-weight:900;font-size:14px;letter-spacing:.09em;text-transform:uppercase;display:block}.tagline{display:block;color:#68e9d5;font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:900}
+#dlgq{font-size:18px;font-style:italic;margin:8px 0 4px;color:#fff}#dlgobj{font-size:13px;color:#bcd6e6}
+.btns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.btn{font:900 15px system-ui;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 18px;border-radius:9px;background:#ff638a;color:#14182c;border:2px solid #ff91ae;box-shadow:0 5px 0 #6f254f;text-decoration:none;transition:transform .12s,filter .12s}
+.btn.alt{background:#1b3f5e;color:#eaffff;border-color:#67b2c7;box-shadow:0 5px 0 #102335}.btn:hover{transform:translateY(-2px);filter:brightness(1.12)}.btn:active{transform:translateY(3px);box-shadow:none}
+/* terminal / tarjetas */
+#term{position:fixed;inset:0;z-index:20;background:rgba(3,10,20,.78);backdrop-filter:blur(5px);overflow:auto;padding:26px 18px}
+.card{max-width:1020px;margin:0 auto;background:linear-gradient(150deg,#142e46,#091d34);border:1px solid #547b9b;border-radius:20px;box-shadow:0 19px 45px #0007;padding:clamp(18px,3vw,32px);position:relative}
+.card h2{font-size:clamp(24px,3vw,36px);line-height:1.2;font-weight:950;margin:10px 0;color:#fff;letter-spacing:-.02em}
+.row2{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.badge{color:#ffd797;font-weight:900;text-transform:uppercase;letter-spacing:.08em;font-size:12px}.pill{background:#122e49;color:#fff;border:1px solid #467999;border-radius:999px;font-size:13px;font-weight:800;padding:6px 12px}
+.location{font-size:12px;color:#d5e3ed;margin-bottom:6px}.lead{color:#c4d9e6;margin:0 0 6px}
+.character{display:flex;align-items:center;gap:15px;margin:16px 0;background:linear-gradient(110deg,#362a53,#183c52);padding:12px 16px;border:1px solid #84678e;border-radius:12px}.character p{margin:4px 0;font-style:italic;color:#fff}
+.evidence{white-space:pre-wrap;overflow:auto;max-height:340px;background:#071827;color:#e4f4ff;border:1px solid #365f7c;border-left:5px solid #ff8fa7;border-radius:8px;padding:16px 18px;font:13.5px/1.65 Consolas,Monaco,monospace;box-shadow:inset 0 0 20px #0005}
+.task{margin-top:14px;padding:14px 16px;background:#1b354d;border:1px solid #46718f;border-left:4px solid #67ead2;border-radius:11px}.task strong{color:#67ead2;text-transform:uppercase}.task p{margin:8px 0 0}
+.hint{display:none;margin-top:10px;padding:12px 16px;border:1px dashed #eaaaad;background:#22374c;border-radius:8px}.hint.show{display:block}
+.label{display:block;font-weight:700;font-size:15px;margin:11px 0 6px;color:#e2eefd}.field{padding:11px 12px;width:100%;border:1px solid #5685a1;border-radius:8px;font:inherit;color:#f7fcff;background:#0c2035}.field::placeholder{color:#9fb5c7}
+.field:focus-visible,.btn:focus-visible{outline:3px solid #4f89e8;outline-offset:2px}textarea.field{resize:vertical;min-height:190px;line-height:1.55}
+.answergrid{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.checkfield{flex:1 1 210px;min-width:200px}
+.small{font-size:13px;color:#b6cfdf}.feedback{min-height:26px;color:#ffe3a6;font-weight:600;margin:10px 0 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+#t_close{position:absolute;right:16px;top:-14px;background:#122e49;color:#fff;border:1px solid #467999;border-radius:8px;padding:8px 12px;font-weight:800}
+/* título */
+#title{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto;background:radial-gradient(ellipse at 80% 10%,#4b2565 0%,transparent 40%),radial-gradient(ellipse at 12% 60%,#0c5568 0%,transparent 46%),linear-gradient(#061423,#0b1f35)}
+#title .box{width:min(1000px,100%);display:grid;grid-template-columns:1.15fr 1fr;gap:26px;align-items:start}
+#title h1{font-size:clamp(38px,5.4vw,74px);line-height:.94;margin:6px 0 12px;font-weight:1000;font-style:italic;color:#fff;text-shadow:3px 5px 0 #b53177,0 0 26px #ff80b666;letter-spacing:-.05em}#title h1 em{color:#ffe0a0}
+#title .eyebrow{color:#67ead2;font-weight:900;letter-spacing:.18em;font-size:12px}
+#title img.logo{height:46px;background:#fff;border-radius:10px;padding:6px 12px;display:block;margin-bottom:14px}
+.intro{background:linear-gradient(120deg,#1f2749,#172d48);border-left:5px solid #ffba87;border:1px solid #5a668a;border-left:5px solid #ffba87;border-radius:8px;padding:13px 16px;font-size:13.5px;color:#edf8ff;margin:12px 0}.intro strong{color:#ffe5ad}
+.panel{background:#0b2136e6;border:1px solid #426786;border-radius:16px;padding:18px}
+.seg{display:flex;gap:8px;margin:6px 0 12px}.seg button{flex:1;padding:11px;border-radius:9px;border:1px solid #467999;background:#122e49;color:#fff;font-weight:900;letter-spacing:.06em}.seg button.on{background:#ff638a;color:#14182c;border-color:#ff91ae}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:13px;margin:12px 0}.keys b{color:#ffe49d}
+#tfb{color:#ffb4bf;font-weight:700;min-height:20px;font-size:13px}
+#loading{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#061423;font-size:20px;font-weight:800;letter-spacing:.12em}
+/* final */
+#cineText{position:fixed;left:0;right:0;top:12%;text-align:center;z-index:25;opacity:0;pointer-events:none;transition:opacity 1.2s}#cineText.show{opacity:1}
+#cineText h1{font-size:clamp(40px,7.5vw,110px);margin:0;color:#fff;font-weight:1000;font-style:italic;font-family:Impact,"Arial Black",system-ui;letter-spacing:.02em;text-shadow:4px 6px 0 #b62e32,0 0 34px #000}
+#cineText h1 em{color:#ffd24a;font-style:italic}#cineText img{height:clamp(50px,8vw,100px);background:#fff;border-radius:16px;padding:10px 22px;margin-top:18px;box-shadow:0 10px 40px #000a}
+#endcard{position:fixed;inset:0;z-index:26;background:rgba(3,10,20,.8);backdrop-filter:blur(4px);overflow:auto;padding:26px 16px;opacity:0;pointer-events:none;transition:opacity .8s}#endcard.show{opacity:1;pointer-events:auto}
+.win{text-align:center}.stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.stat{background:#132f48;border:1px solid #446783;border-radius:10px;min-width:170px;padding:12px 16px}.stat b{display:block;font-size:27px;color:#8cf5d9}
+.rubric{margin:18px auto;text-align:left;max-width:850px;background:#132f48;padding:16px 22px;border:1px solid #446783;border-radius:10px;font-size:14px}.rubric h3{margin:0 0 8px}
+.results{margin:12px auto;max-width:850px;text-align:left}.status{color:#ffd79d;font-weight:650}
+#e_money{color:#7bd96b!important}
+@media(max-width:900px){#title .box{grid-template-columns:1fr}#minimap{width:230px;height:112px}#minicap{bottom:134px}}
+</style></head>
+<body>
+<canvas id="gl" tabindex="-1"></canvas>
+<div id="loading">CARGANDO CREARA CITY…</div>
+
+<div id="hud" class="hidden">
+  <div id="money">€ 0</div>
+  <div id="stats"><span>REPUTACIÓN <b id="hscore">0/60</b></span><span>MISIONES <b id="hmis">0/6</b></span><span>RELOJ LIBRE <b id="hclock">00:00</b></span></div>
+  <div id="objective"><div id="objarrow"></div><div><div id="objlab">OBJETIVO</div><div id="objtxt"></div><div id="objdist"></div></div></div>
+  <div id="minicap">PLANO · M AMPLÍA</div><canvas id="minimap" width="600" height="292"></canvas>
+  <div id="zone"></div><div id="prompt"></div><div id="toast"></div><div id="banner"></div>
+  <div id="help"><div class="hh">CONTROLES · H oculta</div><div><b>Flechas / WASD</b> moverte</div><div><b>Espacio</b> saltar</div><div><b>Shift</b> correr</div><div><b>E</b> hablar / interactuar</div><div><b>Q · R · arrastrar</b> girar cámara · <b>C</b> centrar</div><div><b>Rueda</b> zoom · <b>M</b> plano · <b>N</b> música</div></div>
+</div>
+
+<div id="mapbig" class="hidden" style="position:fixed;inset:0;z-index:18;background:rgba(3,10,20,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px"><div style="font-size:12px;letter-spacing:.2em;color:#ffd24a;font-weight:800">PLANO DE CREARA CITY · rojo = puerta bloqueada · verde = abierta</div><canvas id="mapcv" width="1170" height="570" style="max-width:94vw;max-height:76vh;border:2px solid #fff;border-radius:12px"></canvas><button class="btn alt" id="mapclose">CERRAR (M)</button></div>
+
+<div id="dlg" class="hidden"><div class="row"><div class="av" id="dlgav">LA</div><div><span class="npcname" id="dlgname"></span><span class="tagline" id="dlgrole"></span></div></div><p id="dlgq"></p><div id="dlgobj"></div><div class="btns"><button class="btn" id="dlg_go">[E] ABRIR TERMINAL DE MISIÓN</button><button class="btn alt" id="dlg_no">[Esc] Ahora no</button></div></div>
+
+<div id="term" class="hidden"><section class="card"><button id="t_close" type="button">✕ Cerrar (Esc)</button>
+<div class="row2"><span id="t_badge" class="badge"></span><span id="t_skill" class="pill"></span></div><div id="t_loc" class="location"></div><h2 id="t_title"></h2><p id="t_story" class="lead"></p>
+<div class="character"><div id="t_npc" class="av">LC</div><div><span class="npcname" id="t_npcname"></span><span class="tagline" id="t_npctitle"></span><p id="t_npcq"></p></div></div>
+<div id="t_evidence" class="evidence"></div><div class="task"><strong>Objetivo de misión · trabajo profesional</strong><p id="t_mission"></p></div>
+<div class="actions"><button id="t_copy" class="btn alt" type="button">Copiar prompt y datos</button><a href="https://m365.cloud.microsoft/chat" target="_blank" rel="noopener noreferrer" class="btn alt">Abrir Copilot</a><button id="t_hintbtn" type="button" class="btn alt">Pista metodológica</button></div><div id="t_hint" class="hint"></div>
+<form id="t_form"><strong>Objetivos verificables · hasta 10 puntos de reputación por misión</strong><p class="small">Rellena los tres resultados exactos a partir del análisis. Cada respuesta se evalúa una sola vez al entregar esta sala; puedes avanzar aunque no aciertes todo. Escribe solo el valor pedido.</p><div id="t_checks" class="answergrid"></div><label class="label" for="t_report">Informe generado con Copilot (obligatorio, mínimo 150 caracteres)</label><textarea id="t_report" class="field" minlength="150" maxlength="20000" required placeholder="Pega el análisis o el entregable elaborado con Copilot: metodología, resultados, evidencias, limitaciones y recomendaciones. El jurado lo evaluará por calidad y utilidad."></textarea><p class="small" id="t_counter">0 / 150 caracteres mínimos</p><button type="submit" class="btn">Entregar esta sala y continuar →</button></form>
+<p id="t_fb" class="feedback" role="status" aria-live="polite"></p></section></div>
+
+<div id="title"><div class="box">
+ <div><img class="logo" src="__LOGO__" alt="Creara"><div class="eyebrow">CREARA CITY · OFICINA ABIERTA · 23 DIC</div><h1>OPERACIÓN<br><em>SALVAR LA</em><br>NAVIDAD</h1>
+ <p style="color:#d4eaf5;max-width:560px;line-height:1.6;margin:0 0 6px">Un Excel se cree director general, los informes se han declarado autónomos y solo Copilot puede ayudarte a resolver seis misiones de análisis. Recorre la oficina, habla con quien lleve la marca dorada sobre la cabeza y consigue abrir la puerta de salida.</p>
+ <div class="intro"><strong>Gana quien consiga la mejor puntuación, NO quien termine antes.</strong> Se evalúan <strong>exactitud (60 puntos)</strong>, <strong>calidad (20)</strong> y <strong>utilidad (20)</strong>. La parte de exactitud se comprueba al entregar cada sala; el jurado califica los informes completos. El cronómetro comienza <strong>solo al pulsar por primera vez «Copiar prompt y datos»</strong> y se conserva como recuerdo, sin influir en la clasificación ni en los desempates.</div>
+ <p class="small">Personajes y casos ficticios. Todos los casos se resuelven sin acceso a información corporativa real. Puedes copiar el prompt, trabajar en Copilot y pegar aquí el informe resultante. No pegues datos personales ni internos. <strong>No recargues la página</strong> hasta descargar tu entrega.</p></div>
+ <div class="panel"><label class="label" for="player"><strong>Nombre o alias para identificar tu participación</strong></label><input id="player" class="field" maxlength="80" autocomplete="name" placeholder="Nombre o alias"><label class="label">Tu avatar</label><div class="seg" id="gsel"><button data-g="chico">HOMBRE</button><button data-g="chica" class="on">MUJER</button></div>
+ <div class="keys"><b>Flechas o WASD</b><span>moverte por la oficina</span><b>Espacio</b><span>saltar (sube a mesas y sillas)</span><b>Shift</b><span>correr</span><b>E</b><span>hablar con quien tenga la marca dorada</span><b>Q · R · ratón</b><span>girar la cámara</span><b>M · N</b><span>plano · música</span></div>
+ <button id="play" class="btn" style="width:100%;font-size:18px">▶ JUGAR</button><div id="tfb"></div></div></div></div>
+
+<div id="cineText"><h1>¡HAS SALVADO<br><em>LA NAVIDAD!</em></h1><img src="__LOGO__" alt="Creara"></div>
+
+<div id="endcard"><section class="card win"><div style="font-size:12px;letter-spacing:.2em;color:#67ead2;font-weight:900">MAPA COMPLETADO · 6/6 MISIONES</div><h2>¡CREARA CITY HA SALVADO LA NAVIDAD!</h2><p>Buen trabajo. Tu <strong>puntuación definitiva la establecerá el jurado</strong> cuando valore tus seis informes.</p><p id="e_player" class="status"></p>
+<div class="stats"><div class="stat"><b id="e_money">€ 0</b>Dinero ganado</div><div class="stat"><b id="e_exact">0 / 60</b>Exactitud verificada</div><div class="stat"><b>— / 20</b>Calidad (jurado)</div><div class="stat"><b>— / 20</b>Utilidad (jurado)</div><div class="stat"><b id="e_time">00:00</b>Tiempo (no puntuable)</div></div>
+<p class="status">Total final: <span id="e_formula">— / 100</span> · Pendiente de evaluación del jurado.</p>
+<div class="rubric"><h3>Criterios de evaluación</h3><p><strong>Exactitud · 60 puntos:</strong> tres comprobaciones objetivas por sala, hasta 10 puntos por cada una (primer envío, sin reintentos).</p><p><strong>Calidad · 20 puntos (4 criterios de 0 a 5):</strong> razonamiento y coherencia; trazabilidad a datos; cobertura de requisitos y limitaciones; claridad y organización.</p><p><strong>Utilidad · 20 puntos (4 criterios de 0 a 5):</strong> aplicabilidad de las recomendaciones; facilidad de reutilización; priorización de riesgos/acciones; adecuación al destinatario profesional.</p><p><strong>Desempate:</strong> primero mayor exactitud; después mayor calidad. Si persiste, empate compartido. El tiempo nunca se utiliza.</p></div>
+<div class="results"><h3>Marcador de las seis misiones</h3><ol id="e_results"></ol></div>
+<p>📥 <strong>Para participar, descarga el informe completo de tus seis salas.</strong> Envía <strong>el archivo de respuestas y una captura de esta pantalla</strong> por correo al organizador del calendario de Adviento. La captura identifica tu partida y tu puntuación automática; <strong>no basta por sí sola</strong> para evaluar calidad y utilidad. El jurado revisará los informes y publicará la puntuación total (máximo 100). Gana la mejor puntuación, independientemente del tiempo.</p>
+<div class="actions" style="justify-content:center"><button id="e_download" class="btn" type="button">Descargar expediente completo (.txt)</button><button id="e_mail" class="btn alt" type="button">Copiar texto para enviar al organizador</button><button id="e_restart" class="btn alt" type="button">Nueva partida</button></div><p class="small" id="e_status" role="status"></p>
+<p class="small" style="margin-top:14px">Experiencia local: este HTML no envía respuestas ni resultados a ningún servidor. El archivo descargado contiene las respuestas que entregaste en cada misión; revísalo antes de compartirlo. El marcador automático acredita únicamente las respuestas objetivas, no la calidad del texto. El cronómetro no tiene límite ni efecto competitivo. La distribución de la oficina es una recreación aproximada a partir del plano de referencia. La ambientación y los personajes son ficticios.</p></section></div>
+<script>__JS__</script>
+</body></html>
